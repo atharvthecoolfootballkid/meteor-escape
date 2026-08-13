@@ -2,38 +2,238 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  >
+
+  <meta name="theme-color" content="#020617">
+
   <title>Meteor Escape 🚀</title>
+
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <div id="game">
+  <main id="game">
+
+    <!-- Animated space background -->
     <div class="stars"></div>
 
+
+    <!-- =========================
+         START SCREEN
+    ========================== -->
+
+    <section id="startScreen" class="screen">
+
+      <div class="rocket-preview">
+        🚀
+      </div>
+
+      <h1>METEOR ESCAPE</h1>
+
+      <p class="subtitle">
+        Dodge meteors. Survive. Reach the highest level.
+      </p>
+
+      <h2>Choose Your Rocket</h2>
+
+      <div id="rocketSelection">
+
+        <button
+          class="rocket-choice selected"
+          data-rocket="🚀"
+          aria-label="Rocket 1"
+        >
+          🚀
+        </button>
+
+        <button
+          class="rocket-choice"
+          data-rocket="🛸"
+          aria-label="Rocket 2"
+        >
+          🛸
+        </button>
+
+        <button
+          class="rocket-choice"
+          data-rocket="🚀"
+          aria-label="Rocket 3"
+        >
+          🚀
+        </button>
+
+        <button
+          class="rocket-choice"
+          data-rocket="🛰️"
+          aria-label="Rocket 4"
+        >
+          🛰️
+        </button>
+
+      </div>
+
+      <button id="startButton" class="main-button">
+        🚀 START GAME
+      </button>
+
+      <p class="subtitle">
+        ⬆️⬇️ Arrow Keys &nbsp; | &nbsp; 📱 Touch Screen
+      </p>
+
+    </section>
+
+
+    <!-- =========================
+         GAME HUD
+    ========================== -->
+
     <div id="hud">
-      <div>🚀 METEOR ESCAPE</div>
-      <div>Score: <span id="score">0</span></div>
-      <div>Best: <span id="highScore">0</span></div>
+
+      <div class="hud-box">
+        ⭐ Score:
+        <span id="score">0</span>
+      </div>
+
+      <div class="hud-box">
+        🏆 Best:
+        <span id="highScore">0</span>
+      </div>
+
+      <div class="hud-box">
+        ❤️ <span id="lives">❤️❤️❤️</span>
+      </div>
+
+      <div class="hud-box">
+        🚀 Level:
+        <span id="level">1</span>
+      </div>
+
     </div>
 
-    <div id="rocket">🚀</div>
 
-    <div id="gameOver">
-      <h1>💥 GAME OVER</h1>
-      <p>Your Score: <span id="finalScore">0</span></p>
-      <button id="restart">PLAY AGAIN</button>
+    <!-- =========================
+         PAUSE BUTTON
+    ========================== -->
+
+    <button
+      id="pauseButton"
+      aria-label="Pause game"
+    >
+      ⏸️
+    </button>
+
+
+    <!-- =========================
+         ROCKET
+    ========================== -->
+
+    <div id="rocket">
+
+      <span id="rocketEmoji">
+        🚀
+      </span>
+
+      <span class="engine-flame">
+        🔥
+      </span>
+
     </div>
 
-    <div id="instructions">
-      <span>⬆️</span>
-      <span>Touch upper screen to fly up</span>
-      <span>Touch lower screen to fly down</span>
-      <span>⬇️</span>
+
+    <!-- =========================
+         TOUCH CONTROL AREAS
+    ========================== -->
+
+    <div
+      id="touchUp"
+      class="touch-zone"
+    ></div>
+
+    <div
+      id="touchDown"
+      class="touch-zone"
+    ></div>
+
+
+    <!-- =========================
+         LEVEL MESSAGE
+    ========================== -->
+
+    <div id="levelMessage">
+      LEVEL 1
     </div>
-  </div>
+
+
+    <!-- =========================
+         PAUSE SCREEN
+    ========================== -->
+
+    <section
+      id="pauseScreen"
+      class="screen hidden"
+    >
+
+      <h2>⏸️ GAME PAUSED</h2>
+
+      <button
+        id="resumeButton"
+        class="main-button"
+      >
+        ▶️ RESUME
+      </button>
+
+    </section>
+
+
+    <!-- =========================
+         GAME OVER SCREEN
+    ========================== -->
+
+    <section
+      id="gameOverScreen"
+      class="screen hidden"
+    >
+
+      <h2>💥 GAME OVER</h2>
+
+      <p class="final-score">
+        Score:
+        <strong id="finalScore">0</strong>
+      </p>
+
+      <p class="final-best">
+        🏆 Best:
+        <strong id="finalHighScore">0</strong>
+      </p>
+
+      <button
+        id="restartButton"
+        class="main-button"
+      >
+        🔄 PLAY AGAIN
+      </button>
+
+      <br>
+
+      <button
+        id="menuButton"
+        class="main-button"
+      >
+        🏠 MAIN MENU
+      </button>
+
+    </section>
+
+
+  </main>
+
 
   <script src="game.js"></script>
+
 </body>
 </html>
