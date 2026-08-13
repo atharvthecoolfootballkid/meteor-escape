@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meteor Escape 🚀</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div id="game">
+    <div class="stars"></div>
+
+    <div id="hud">
+      <div>🚀 METEOR ESCAPE</div>
+      <div>Score: <span id="score">0</span></div>
+      <div>Best: <span id="highScore">0</span></div>
+    </div>
+
+    <div id="rocket">🚀</div>
+
+    <div id="gameOver">
+      <h1>💥 GAME OVER</h1>
+      <p>Your Score: <span id="finalScore">0</span></p>
+      <button id="restart">PLAY AGAIN</button>
+    </div>
+
+    <div id="instructions">
+      <span>⬆️</span>
+      <span>Touch upper screen to fly up</span>
+      <span>Touch lower screen to fly down</span>
+      <span>⬇️</span>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
