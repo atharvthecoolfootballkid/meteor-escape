@@ -1,0 +1,780 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #020617;
+  color: white;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 20% 30%,
+      rgba(59, 130, 246, 0.18),
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 80% 70%,
+      rgba(168, 85, 247, 0.16),
+      transparent 25%
+    ),
+    linear-gradient(
+      180deg,
+      #01030d,
+      #07152f 50%,
+      #020617
+    );
+}
+
+/* =========================
+   STARS
+========================= */
+
+.stars,
+.stars::before,
+.stars::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.stars {
+  background-image:
+    radial-gradient(circle, white 1px, transparent 1.5px),
+    radial-gradient(circle, white 1px, transparent 1.5px),
+    radial-gradient(circle, white 2px, transparent 2.5px);
+
+  background-size:
+    90px 90px,
+    150px 150px,
+    240px 240px;
+
+  background-position:
+    0 0,
+    50px 80px,
+    120px 30px;
+
+  animation: starMove 8s linear infinite;
+
+  opacity: 0.7;
+}
+
+.stars::before {
+  background-image:
+    radial-gradient(circle, #60a5fa 1px, transparent 1.5px),
+    radial-gradient(circle, #c084fc 1px, transparent 1.5px);
+
+  background-size:
+    180px 180px,
+    300px 300px;
+
+  animation: starMoveFast 5s linear infinite;
+}
+
+@keyframes starMove {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-240px);
+  }
+}
+
+@keyframes starMoveFast {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-300px);
+  }
+}
+
+/* =========================
+   GENERAL SCREENS
+========================= */
+
+.screen {
+  position: absolute;
+  inset: 0;
+
+  z-index: 100;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  padding: 25px;
+
+  text-align: center;
+
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(30, 64, 175, 0.2),
+      rgba(0, 0, 0, 0.78)
+    );
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================
+   START SCREEN
+========================= */
+
+#startScreen h1 {
+  font-size: clamp(42px, 9vw, 90px);
+
+  color: white;
+
+  letter-spacing: 3px;
+
+  text-shadow:
+    0 0 10px #38bdf8,
+    0 0 30px #2563eb,
+    0 0 60px #1d4ed8;
+
+  margin-bottom: 10px;
+}
+
+#startScreen h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #bfdbfe;
+  font-size: clamp(14px, 3vw, 22px);
+  margin-bottom: 25px;
+}
+
+.rocket-preview {
+  font-size: 85px;
+  margin-bottom: 20px;
+
+  animation: rocketFloat 1.5s ease-in-out infinite;
+}
+
+@keyframes rocketFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+
+  50% {
+    transform: translateY(-15px) rotate(-5deg);
+  }
+}
+
+/* =========================
+   MAIN BUTTON
+========================= */
+
+.main-button {
+  border: none;
+  border-radius: 15px;
+
+  padding: 14px 32px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #2563eb,
+      #7c3aed
+    );
+
+  color: white;
+
+  font-size: 18px;
+  font-weight: bold;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 0 15px rgba(59, 130, 246, 0.6),
+    0 0 30px rgba(124, 58, 237, 0.3);
+
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.main-button:hover {
+  transform: scale(1.05);
+
+  box-shadow:
+    0 0 25px rgba(59, 130, 246, 0.8),
+    0 0 45px rgba(124, 58, 237, 0.5);
+}
+
+.main-button:active {
+  transform: scale(0.95);
+}
+
+/* =========================
+   ROCKET SELECTION
+========================= */
+
+#rocketSelection {
+  display: flex;
+  gap: 12px;
+
+  margin: 15px 0 25px;
+
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.rocket-choice {
+  width: 72px;
+  height: 72px;
+
+  border: 2px solid rgba(255, 255, 255, 0.2);
+
+  border-radius: 15px;
+
+  background: rgba(15, 23, 42, 0.85);
+
+  font-size: 43px;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.rocket-choice:hover {
+  transform: translateY(-5px);
+  border-color: #38bdf8;
+}
+
+.rocket-choice.selected {
+  border-color: #38bdf8;
+
+  box-shadow:
+    0 0 15px #38bdf8,
+    inset 0 0 10px rgba(56, 189, 248, 0.2);
+
+  background: rgba(30, 64, 175, 0.45);
+}
+
+/* =========================
+   HUD
+========================= */
+
+#hud {
+  position: absolute;
+
+  top: 10px;
+  left: 10px;
+  right: 10px;
+
+  z-index: 30;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 7px;
+
+  pointer-events: none;
+}
+
+.hud-box {
+  padding: 8px 11px;
+
+  border-radius: 10px;
+
+  background: rgba(2, 6, 23, 0.7);
+
+  border: 1px solid rgba(96, 165, 250, 0.3);
+
+  backdrop-filter: blur(5px);
+
+  color: white;
+
+  font-size: 14px;
+  font-weight: bold;
+
+  text-shadow: 0 0 8px #38bdf8;
+}
+
+#lives {
+  letter-spacing: 2px;
+}
+
+/* =========================
+   PAUSE BUTTON
+========================= */
+
+#pauseButton {
+  position: absolute;
+
+  top: 68px;
+  right: 12px;
+
+  z-index: 35;
+
+  width: 45px;
+  height: 45px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  border-radius: 12px;
+
+  background: rgba(2, 6, 23, 0.8);
+
+  color: white;
+
+  font-size: 20px;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 0 10px rgba(59, 130, 246, 0.2);
+}
+
+#pauseButton:active {
+  transform: scale(0.92);
+}
+
+/* =========================
+   ROCKET
+========================= */
+
+#rocket {
+  position: absolute;
+
+  left: 12%;
+
+  width: 65px;
+  height: 65px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 15;
+
+  font-size: 50px;
+
+  transform: rotate(-5deg);
+
+  filter:
+    drop-shadow(
+      0 0 8px rgba(255, 255, 255, 0.6)
+    );
+}
+
+#rocketEmoji {
+  position: relative;
+  z-index: 2;
+}
+
+/* =========================
+   ENGINE FLAME
+========================= */
+
+.engine-flame {
+  position: absolute;
+
+  left: -10px;
+  top: 24px;
+
+  font-size: 25px;
+
+  animation:
+    flame 0.15s infinite alternate;
+}
+
+@keyframes flame {
+  from {
+    transform: scale(0.75);
+  }
+
+  to {
+    transform: scale(1.2);
+  }
+}
+
+/* =========================
+   METEORS
+========================= */
+
+.meteor {
+  position: absolute;
+
+  width: 60px;
+  height: 60px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 12;
+
+  font-size: 48px;
+
+  filter:
+    drop-shadow(
+      0 0 9px rgba(255, 120, 40, 0.55)
+    );
+}
+
+.meteor.small {
+  font-size: 35px;
+}
+
+.meteor.large {
+  font-size: 70px;
+}
+
+/* =========================
+   POWER UPS
+========================= */
+
+.powerup {
+  position: absolute;
+
+  width: 55px;
+  height: 55px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 13;
+
+  font-size: 38px;
+
+  animation:
+    powerFloat 0.8s ease-in-out infinite alternate,
+    powerSpin 2s linear infinite;
+
+  filter:
+    drop-shadow(
+      0 0 12px rgba(250, 204, 21, 0.8)
+    );
+}
+
+@keyframes powerFloat {
+  from {
+    transform: translateY(-5px);
+  }
+
+  to {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes powerSpin {
+  from {
+    rotate: 0deg;
+  }
+
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* =========================
+   SHIELD
+========================= */
+
+.shield {
+  position: absolute;
+
+  width: 92px;
+  height: 92px;
+
+  border: 3px solid #38bdf8;
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 15px #38bdf8,
+    inset 0 0 15px rgba(56, 189, 248, 0.5);
+
+  pointer-events: none;
+
+  z-index: 14;
+}
+
+/* =========================
+   EXPLOSION
+========================= */
+
+.explosion {
+  position: absolute;
+
+  z-index: 40;
+
+  font-size: 70px;
+
+  pointer-events: none;
+
+  animation:
+    explode 0.6s ease-out forwards;
+}
+
+@keyframes explode {
+  0% {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* =========================
+   LEVEL MESSAGE
+========================= */
+
+#levelMessage {
+  position: absolute;
+
+  top: 38%;
+  left: 50%;
+
+  transform:
+    translate(-50%, -50%);
+
+  z-index: 50;
+
+  color: white;
+
+  font-size: 38px;
+
+  font-weight: bold;
+
+  text-shadow:
+    0 0 10px #38bdf8,
+    0 0 25px #2563eb;
+
+  opacity: 0;
+
+  pointer-events: none;
+}
+
+.level-show {
+  animation:
+    levelShow 1.4s ease-out;
+}
+
+@keyframes levelShow {
+
+  0% {
+    opacity: 0;
+
+    transform:
+      translate(-50%, -50%)
+      scale(0.5);
+  }
+
+  25% {
+    opacity: 1;
+
+    transform:
+      translate(-50%, -50%)
+      scale(1.1);
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+
+    transform:
+      translate(-50%, -50%)
+      scale(1);
+  }
+}
+
+/* =========================
+   PAUSE SCREEN
+========================= */
+
+#pauseScreen {
+  z-index: 80;
+
+  background:
+    rgba(0, 0, 0, 0.7);
+}
+
+#pauseScreen h2 {
+  color: white;
+
+  font-size: 45px;
+
+  margin-bottom: 25px;
+
+  text-shadow:
+    0 0 15px #38bdf8;
+}
+
+/* =========================
+   GAME OVER
+========================= */
+
+#gameOverScreen {
+  z-index: 90;
+
+  background:
+    rgba(0, 0, 0, 0.8);
+}
+
+#gameOverScreen h2 {
+  font-size: clamp(38px, 8vw, 65px);
+
+  color: white;
+
+  margin-bottom: 15px;
+
+  text-shadow:
+    0 0 15px #ef4444,
+    0 0 30px #dc2626;
+}
+
+.final-score {
+  color: #bfdbfe;
+
+  font-size: 23px;
+
+  margin-bottom: 8px;
+}
+
+.final-best {
+  color: #facc15;
+
+  font-size: 20px;
+
+  margin-bottom: 25px;
+}
+
+/* =========================
+   TOUCH CONTROL AREAS
+========================= */
+
+.touch-zone {
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+
+  width: 50%;
+
+  z-index: 5;
+
+  pointer-events: none;
+}
+
+#touchUp {
+  left: 0;
+}
+
+#touchDown {
+  right: 0;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 600px) {
+
+  #hud {
+    top: 7px;
+    left: 5px;
+    right: 5px;
+
+    gap: 4px;
+  }
+
+  .hud-box {
+    padding: 6px 7px;
+
+    font-size: 11px;
+  }
+
+  #pauseButton {
+    top: 60px;
+    right: 7px;
+
+    width: 40px;
+    height: 40px;
+
+    font-size: 18px;
+  }
+
+  #rocket {
+    width: 55px;
+    height: 55px;
+
+    font-size: 43px;
+  }
+
+  .meteor {
+    width: 50px;
+    height: 50px;
+
+    font-size: 40px;
+  }
+
+  .meteor.large {
+    font-size: 58px;
+  }
+
+  .rocket-preview {
+    font-size: 70px;
+  }
+
+  #rocketSelection {
+    gap: 8px;
+  }
+
+  .rocket-choice {
+    width: 60px;
+    height: 60px;
+
+    font-size: 35px;
+  }
+
+  .main-button {
+    padding: 13px 25px;
+    font-size: 16px;
+  }
+
+  #levelMessage {
+    font-size: 30px;
+  }
+}
