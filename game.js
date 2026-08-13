@@ -28,11 +28,66 @@ const rocketChoices =
   document.querySelectorAll(".rocket-choice");
 
 
-/* =========================
-   GAME VARIABLES
-========================= */
+/* ==========================================
+   EXTRA HUD
+========================================== */
 
-let rocketY = window.innerHeight / 2;
+const comboBox = document.createElement("div");
+
+comboBox.className = "hud-box";
+
+comboBox.innerHTML =
+  "🔥 Combo: <span id='combo'>0</span>";
+
+document.getElementById("hud").appendChild(comboBox);
+
+const comboText =
+  document.getElementById("combo");
+
+let bestCombo =
+  Number(
+    localStorage.getItem("meteorEscapeBestCombo")
+  ) || 0;
+
+
+/* ==========================================
+   WARNING SYSTEM
+========================================== */
+
+const warning = document.createElement("div");
+
+warning.id = "meteorWarning";
+
+warning.textContent =
+  "⚠️ METEOR INCOMING!";
+
+warning.style.position = "absolute";
+warning.style.left = "50%";
+warning.style.top = "18%";
+warning.style.transform = "translateX(-50%)";
+warning.style.zIndex = "60";
+warning.style.padding = "12px 22px";
+warning.style.borderRadius = "15px";
+warning.style.background = "rgba(127, 29, 29, 0.85)";
+warning.style.border = "2px solid #ef4444";
+warning.style.color = "white";
+warning.style.fontSize = "22px";
+warning.style.fontWeight = "bold";
+warning.style.textShadow = "0 0 12px red";
+warning.style.boxShadow = "0 0 25px rgba(239,68,68,0.8)";
+warning.style.opacity = "0";
+warning.style.pointerEvents = "none";
+warning.style.transition = "opacity 0.15s";
+
+game.appendChild(warning);
+
+
+/* ==========================================
+   GAME VARIABLES
+========================================== */
+
+let rocketY =
+  window.innerHeight / 2;
 
 let movingUp = false;
 let movingDown = false;
@@ -41,8 +96,14 @@ let score = 0;
 let lives = 3;
 let level = 1;
 
+let combo = 0;
+
 let highScore =
-  Number(localStorage.getItem("meteorEscapeHighScore")) || 0;
+  Number(
+    localStorage.getItem(
+      "meteorEscapeHighScore"
+    )
+  ) || 0;
 
 let gameRunning = false;
 let gamePaused = false;
@@ -53,80 +114,130 @@ let meteorites = [];
 let powerups = [];
 
 let lastTime = 0;
+
 let meteorTimer = 0;
 let powerupTimer = 0;
 let scoreTimer = 0;
 
 let meteorInterval = 1200;
+
 let meteorSpeed = 5;
 
 let shieldActive = false;
 
+let nextSpeedScore = 200;
+
 let animationId;
 
 
-/* =========================
-   INITIAL HUD
-========================= */
+/* ==========================================
+   HUD
+========================================== */
 
-highScoreText.textContent = highScore;
+highScoreText.textContent =
+  highScore;
+
+function updateCombo() {
+
+  comboText.textContent =
+    combo;
+
+  if (combo > bestCombo) {
+
+    bestCombo =
+      combo;
+
+    localStorage.setItem(
+      "meteorEscapeBestCombo",
+      bestCombo
+    );
+  }
+}
 
 
-/* =========================
+/* ==========================================
    ROCKET SELECTION
-========================= */
+========================================== */
 
-rocketChoices.forEach(function(button) {
+rocketChoices.forEach(
+  function(button) {
 
-  button.addEventListener("click", function() {
+    button.addEventListener(
+      "click",
+      function() {
 
-    rocketChoices.forEach(function(item) {
-      item.classList.remove("selected");
-    });
+        rocketChoices.forEach(
+          function(item) {
 
-    button.classList.add("selected");
+            item.classList.remove(
+              "selected"
+            );
 
-    selectedRocket =
-      button.dataset.rocket;
+          }
+        );
 
-    rocketEmoji.textContent =
-      selectedRocket;
-  });
+        button.classList.add(
+          "selected"
+        );
 
-});
+        selectedRocket =
+          button.dataset.rocket;
+
+        rocketEmoji.textContent =
+          selectedRocket;
+      }
+    );
+
+  }
+);
 
 
-/* =========================
-   START GAME
-========================= */
+/* ==========================================
+   START
+========================================== */
 
-startButton.addEventListener("click", function() {
-
-  startGame();
-
-});
+startButton.addEventListener(
+  "click",
+  startGame
+);
 
 
 function startGame() {
 
-  startScreen.classList.add("hidden");
+  startScreen.classList.add(
+    "hidden"
+  );
 
-  gameOverScreen.classList.add("hidden");
+  gameOverScreen.classList.add(
+    "hidden"
+  );
 
-  pauseScreen.classList.add("hidden");
+  pauseScreen.classList.add(
+    "hidden"
+  );
 
   gameRunning = true;
+
   gamePaused = false;
 
   score = 0;
+
   lives = 3;
+
   level = 1;
 
+  combo = 0;
+
   meteorSpeed = 5;
+
   meteorInterval = 1200;
 
+  nextSpeedScore = 200;
+
   meteorTimer = 0;
+
   powerupTimer = 0;
+
   scoreTimer = 0;
 
   shieldActive = false;
@@ -140,11 +251,15 @@ function startGame() {
   rocketEmoji.textContent =
     selectedRocket;
 
-  scoreText.textContent = "0";
+  scoreText.textContent =
+    "0";
 
-  levelText.textContent = "1";
+  levelText.textContent =
+    "1";
 
   updateLives();
+
+  updateCombo();
 
   removeAllObjects();
 
@@ -153,16 +268,20 @@ function startGame() {
   lastTime =
     performance.now();
 
-  cancelAnimationFrame(animationId);
+  cancelAnimationFrame(
+    animationId
+  );
 
   animationId =
-    requestAnimationFrame(gameLoop);
+    requestAnimationFrame(
+      gameLoop
+    );
 }
 
 
-/* =========================
+/* ==========================================
    ROCKET MOVEMENT
-========================= */
+========================================== */
 
 function moveRocket(deltaTime) {
 
@@ -170,11 +289,17 @@ function moveRocket(deltaTime) {
     420 * deltaTime;
 
   if (movingUp) {
-    rocketY -= movementSpeed;
+
+    rocketY -=
+      movementSpeed;
+
   }
 
   if (movingDown) {
-    rocketY += movementSpeed;
+
+    rocketY +=
+      movementSpeed;
+
   }
 
   const topLimit = 95;
@@ -183,11 +308,17 @@ function moveRocket(deltaTime) {
     window.innerHeight - 95;
 
   if (rocketY < topLimit) {
-    rocketY = topLimit;
+
+    rocketY =
+      topLimit;
+
   }
 
   if (rocketY > bottomLimit) {
-    rocketY = bottomLimit;
+
+    rocketY =
+      bottomLimit;
+
   }
 
   rocket.style.top =
@@ -195,9 +326,9 @@ function moveRocket(deltaTime) {
 }
 
 
-/* =========================
-   KEYBOARD CONTROLS
-========================= */
+/* ==========================================
+   KEYBOARD
+========================================== */
 
 document.addEventListener(
   "keydown",
@@ -232,7 +363,9 @@ document.addEventListener(
     ) {
 
       if (gameRunning) {
+
         togglePause();
+
       }
 
     }
@@ -252,6 +385,7 @@ document.addEventListener(
     ) {
 
       movingUp = false;
+
     }
 
     if (
@@ -261,22 +395,28 @@ document.addEventListener(
     ) {
 
       movingDown = false;
+
     }
 
   }
 );
 
 
-/* =========================
+/* ==========================================
    TOUCH CONTROLS
-========================= */
+========================================== */
 
 game.addEventListener(
   "touchstart",
   function(event) {
 
-    if (!gameRunning || gamePaused) {
+    if (
+      !gameRunning ||
+      gamePaused
+    ) {
+
       return;
+
     }
 
     const touch =
@@ -297,8 +437,13 @@ game.addEventListener(
   "touchmove",
   function(event) {
 
-    if (!gameRunning || gamePaused) {
+    if (
+      !gameRunning ||
+      gamePaused
+    ) {
+
       return;
+
     }
 
     const touch =
@@ -320,6 +465,7 @@ game.addEventListener(
   function(event) {
 
     movingUp = false;
+
     movingDown = false;
 
     event.preventDefault();
@@ -337,22 +483,45 @@ function handleTouch(y) {
   if (y < middle) {
 
     movingUp = true;
+
     movingDown = false;
 
   } else {
 
     movingDown = true;
+
     movingUp = false;
 
   }
 }
 
 
-/* =========================
+/* ==========================================
+   METEOR WARNING
+========================================== */
+
+function showMeteorWarning() {
+
+  warning.style.opacity = "1";
+
+  setTimeout(
+    function() {
+
+      warning.style.opacity = "0";
+
+    },
+    550
+  );
+}
+
+
+/* ==========================================
    CREATE METEOR
-========================= */
+========================================== */
 
 function createMeteor() {
+
+  showMeteorWarning();
 
   const meteor =
     document.createElement("div");
@@ -360,32 +529,47 @@ function createMeteor() {
   meteor.className =
     "meteor";
 
-  const types = [
+  const meteorTypes = [
     "☄️",
     "🌑",
     "🪨",
     "🔥"
   ];
 
-  const randomType =
-    types[
+  meteor.textContent =
+    meteorTypes[
       Math.floor(
-        Math.random() * types.length
+        Math.random() *
+        meteorTypes.length
       )
     ];
 
-  meteor.textContent =
-    randomType;
-
-  const size =
+  const randomSize =
     Math.random();
 
-  if (size < 0.25) {
-    meteor.classList.add("small");
+  let meteorSize =
+    "normal";
+
+  if (randomSize < 0.25) {
+
+    meteor.classList.add(
+      "small"
+    );
+
+    meteorSize =
+      "small";
+
   }
 
-  if (size > 0.8) {
-    meteor.classList.add("large");
+  if (randomSize > 0.8) {
+
+    meteor.classList.add(
+      "large"
+    );
+
+    meteorSize =
+      "large";
+
   }
 
   const minY = 100;
@@ -398,42 +582,101 @@ function createMeteor() {
       (maxY - minY) +
     minY;
 
-  const meteorObject = {
+  const object = {
 
     element: meteor,
 
-    x: window.innerWidth + 80,
+    x:
+      window.innerWidth + 90,
 
-    y: randomY,
+    y:
+      randomY,
 
     speed:
       meteorSpeed *
-      (0.8 + Math.random() * 0.5)
+      (
+        0.8 +
+        Math.random() *
+        0.5
+      ),
+
+    size:
+      meteorSize
 
   };
 
   meteor.style.left =
-    meteorObject.x + "px";
+    object.x + "px";
 
   meteor.style.top =
-    meteorObject.y + "px";
+    object.y + "px";
 
-  game.appendChild(meteor);
+  game.appendChild(
+    meteor
+  );
 
   meteorites.push(
-    meteorObject
+    object
+  );
+
+  createMeteorTrail(
+    object
   );
 }
 
 
-/* =========================
-   CREATE POWERUP
-========================= */
+/* ==========================================
+   METEOR TRAIL
+========================================== */
+
+function createMeteorTrail(
+  meteor
+) {
+
+  const trail =
+    document.createElement(
+      "div"
+    );
+
+  trail.textContent =
+    "🔥";
+
+  trail.style.position =
+    "absolute";
+
+  trail.style.fontSize =
+    meteor.size === "large"
+      ? "25px"
+      : "18px";
+
+  trail.style.pointerEvents =
+    "none";
+
+  trail.style.zIndex =
+    "11";
+
+  trail.style.opacity =
+    "0.7";
+
+  game.appendChild(
+    trail
+  );
+
+  meteor.trail =
+    trail;
+}
+
+
+/* ==========================================
+   POWERUPS
+========================================== */
 
 function createPowerup() {
 
   const powerup =
-    document.createElement("div");
+    document.createElement(
+      "div"
+    );
 
   powerup.className =
     "powerup";
@@ -444,15 +687,16 @@ function createPowerup() {
     "⭐"
   ];
 
-  const randomType =
+  const type =
     types[
       Math.floor(
-        Math.random() * types.length
+        Math.random() *
+        types.length
       )
     ];
 
   powerup.textContent =
-    randomType;
+    type;
 
   const minY = 120;
 
@@ -466,15 +710,20 @@ function createPowerup() {
 
   const object = {
 
-    element: powerup,
+    element:
+      powerup,
 
-    x: window.innerWidth + 80,
+    x:
+      window.innerWidth + 80,
 
-    y: randomY,
+    y:
+      randomY,
 
-    type: randomType,
+    type:
+      type,
 
-    speed: meteorSpeed * 0.8
+    speed:
+      meteorSpeed * 0.8
 
   };
 
@@ -484,17 +733,24 @@ function createPowerup() {
   powerup.style.top =
     object.y + "px";
 
-  game.appendChild(powerup);
+  game.appendChild(
+    powerup
+  );
 
-  powerups.push(object);
+  powerups.push(
+    object
+  );
 }
 
 
-/* =========================
+/* ==========================================
    COLLISION
-========================= */
+========================================== */
 
-function isColliding(element1, element2) {
+function isColliding(
+  element1,
+  element2
+) {
 
   const rect1 =
     element1.getBoundingClientRect();
@@ -502,7 +758,8 @@ function isColliding(element1, element2) {
   const rect2 =
     element2.getBoundingClientRect();
 
-  const padding = 12;
+  const padding =
+    12;
 
   return !(
     rect1.right - padding <
@@ -520,11 +777,13 @@ function isColliding(element1, element2) {
 }
 
 
-/* =========================
-   METEOR COLLISION
-========================= */
+/* ==========================================
+   METEOR HIT
+========================================== */
 
-function hitMeteor(meteor) {
+function hitMeteor(
+  meteor
+) {
 
   if (shieldActive) {
 
@@ -533,12 +792,22 @@ function hitMeteor(meteor) {
       meteor.y
     );
 
-    meteor.element.remove();
+    removeMeteor(
+      meteor
+    );
 
-    return true;
+    combo++;
+
+    updateCombo();
+
+    return;
   }
 
   lives--;
+
+  combo = 0;
+
+  updateCombo();
 
   updateLives();
 
@@ -547,121 +816,168 @@ function hitMeteor(meteor) {
     rocketY
   );
 
-  meteor.element.remove();
+  removeMeteor(
+    meteor
+  );
 
   if (lives <= 0) {
 
     endGame();
 
   }
-
-  return true;
 }
 
 
-/* =========================
-   POWERUP COLLISION
-========================= */
+/* ==========================================
+   REMOVE METEOR
+========================================== */
 
-function collectPowerup(powerup) {
+function removeMeteor(
+  meteor
+) {
 
-  if (powerup.type === "❤️") {
+  if (meteor.trail) {
+
+    meteor.trail.remove();
+
+  }
+
+  meteor.element.remove();
+
+}
+
+
+/* ==========================================
+   POWERUP COLLECTION
+========================================== */
+
+function collectPowerup(
+  powerup
+) {
+
+  if (
+    powerup.type === "❤️"
+  ) {
 
     if (lives < 3) {
+
       lives++;
+
     }
 
     updateLives();
   }
 
-  if (powerup.type === "🛡️") {
+
+  if (
+    powerup.type === "🛡️"
+  ) {
 
     activateShield();
+
   }
 
-  if (powerup.type === "⭐") {
+
+  if (
+    powerup.type === "⭐"
+  ) {
 
     score += 100;
 
     scoreText.textContent =
       score;
+
   }
 
   powerup.element.remove();
 }
 
 
-/* =========================
+/* ==========================================
    SHIELD
-========================= */
+========================================== */
 
 function activateShield() {
 
   if (shieldActive) {
+
     return;
+
   }
 
   shieldActive = true;
 
   const shield =
-    document.createElement("div");
+    document.createElement(
+      "div"
+    );
 
   shield.className =
     "shield";
 
-  game.appendChild(shield);
+  game.appendChild(
+    shield
+  );
 
   const shieldTimer =
-    setInterval(function() {
+    setInterval(
+      function() {
 
-      if (!gameRunning) {
+        if (!gameRunning) {
 
-        clearInterval(
-          shieldTimer
-        );
+          clearInterval(
+            shieldTimer
+          );
 
-        shield.remove();
+          shield.remove();
 
-        return;
-      }
+          return;
+        }
 
-      const rocketRect =
-        rocket.getBoundingClientRect();
+        const rocketRect =
+          rocket.getBoundingClientRect();
 
-      shield.style.left =
-        rocketRect.left -
-        13 +
-        "px";
+        shield.style.left =
+          rocketRect.left - 13 + "px";
 
-      shield.style.top =
-        rocketRect.top -
-        13 +
-        "px";
+        shield.style.top =
+          rocketRect.top - 13 + "px";
 
-    }, 16);
-
-  setTimeout(function() {
-
-    shieldActive = false;
-
-    clearInterval(
-      shieldTimer
+      },
+      16
     );
 
-    shield.remove();
+  setTimeout(
+    function() {
 
-  }, 6000);
+      shieldActive =
+        false;
+
+      clearInterval(
+        shieldTimer
+      );
+
+      shield.remove();
+
+    },
+    6000
+  );
 }
 
 
-/* =========================
+/* ==========================================
    EXPLOSION
-========================= */
+========================================== */
 
-function createExplosion(x, y) {
+function createExplosion(
+  x,
+  y
+) {
 
   const explosion =
-    document.createElement("div");
+    document.createElement(
+      "div"
+    );
 
   explosion.className =
     "explosion";
@@ -679,17 +995,20 @@ function createExplosion(x, y) {
     explosion
   );
 
-  setTimeout(function() {
+  setTimeout(
+    function() {
 
-    explosion.remove();
+      explosion.remove();
 
-  }, 600);
+    },
+    600
+  );
 }
 
 
-/* =========================
+/* ==========================================
    LIVES
-========================= */
+========================================== */
 
 function updateLives() {
 
@@ -702,6 +1021,7 @@ function updateLives() {
   ) {
 
     hearts += "❤️";
+
   }
 
   livesText.textContent =
@@ -709,9 +1029,9 @@ function updateLives() {
 }
 
 
-/* =========================
-   LEVEL SYSTEM
-========================= */
+/* ==========================================
+   LEVEL
+========================================== */
 
 function updateLevel() {
 
@@ -720,7 +1040,9 @@ function updateLevel() {
       score / 500
     ) + 1;
 
-  if (newLevel !== level) {
+  if (
+    newLevel !== level
+  ) {
 
     level =
       newLevel;
@@ -729,19 +1051,75 @@ function updateLevel() {
       level;
 
     meteorSpeed =
-      5 + (level - 1) * 0.8;
+      5 +
+      (level - 1) *
+      0.8;
 
     meteorInterval =
       Math.max(
         450,
         1200 -
-        (level - 1) * 100
+        (level - 1) *
+        100
       );
 
     showLevelMessage();
   }
 }
 
+
+/* ==========================================
+   EVERY 200 POINTS = FASTER
+========================================== */
+
+function checkSpeedIncrease() {
+
+  if (
+    score >=
+    nextSpeedScore
+  ) {
+
+    meteorSpeed +=
+      1.2;
+
+    meteorInterval =
+      Math.max(
+        350,
+        meteorInterval - 80
+      );
+
+    nextSpeedScore +=
+      200;
+
+    showSpeedMessage();
+  }
+}
+
+
+/* ==========================================
+   SPEED MESSAGE
+========================================== */
+
+function showSpeedMessage() {
+
+  levelMessage.textContent =
+    "⚡ SPEED UP!";
+
+  levelMessage.classList.remove(
+    "level-show"
+  );
+
+  void levelMessage.offsetWidth;
+
+  levelMessage.classList.add(
+    "level-show"
+  );
+}
+
+
+/* ==========================================
+   LEVEL MESSAGE
+========================================== */
 
 function showLevelMessage() {
 
@@ -760,14 +1138,18 @@ function showLevelMessage() {
 }
 
 
-/* =========================
+/* ==========================================
    GAME LOOP
-========================= */
+========================================== */
 
-function gameLoop(timestamp) {
+function gameLoop(
+  timestamp
+) {
 
   if (!gameRunning) {
+
     return;
+
   }
 
   if (gamePaused) {
@@ -785,7 +1167,10 @@ function gameLoop(timestamp) {
 
   const deltaTime =
     Math.min(
-      (timestamp - lastTime) / 1000,
+      (
+        timestamp -
+        lastTime
+      ) / 1000,
       0.05
     );
 
@@ -796,17 +1181,11 @@ function gameLoop(timestamp) {
     deltaTime
   );
 
+
+  /* METEOR TIMER */
+
   meteorTimer +=
     deltaTime * 1000;
-
-  powerupTimer +=
-    deltaTime * 1000;
-
-  scoreTimer +=
-    deltaTime * 1000;
-
-
-  /* METEORS */
 
   if (
     meteorTimer >=
@@ -816,10 +1195,14 @@ function gameLoop(timestamp) {
     createMeteor();
 
     meteorTimer = 0;
+
   }
 
 
-  /* POWERUPS */
+  /* POWERUP TIMER */
+
+  powerupTimer +=
+    deltaTime * 1000;
 
   if (
     powerupTimer >=
@@ -829,10 +1212,14 @@ function gameLoop(timestamp) {
     createPowerup();
 
     powerupTimer = 0;
+
   }
 
 
-  /* SCORE */
+  /* SCORE TIMER */
+
+  scoreTimer +=
+    deltaTime * 1000;
 
   if (
     scoreTimer >=
@@ -847,13 +1234,19 @@ function gameLoop(timestamp) {
     scoreTimer = 0;
 
     updateLevel();
+
+    checkSpeedIncrease();
+
   }
 
 
-  /* MOVE METEORS */
+  /* ==================================
+     MOVE METEORS
+  ================================== */
 
   for (
-    let i = meteorites.length - 1;
+    let i =
+      meteorites.length - 1;
     i >= 0;
     i--
   ) {
@@ -870,6 +1263,21 @@ function gameLoop(timestamp) {
       meteor.x + "px";
 
 
+    /* TRAIL */
+
+    if (meteor.trail) {
+
+      meteor.trail.style.left =
+        meteor.x - 35 + "px";
+
+      meteor.trail.style.top =
+        meteor.y + 17 + "px";
+
+    }
+
+
+    /* COLLISION */
+
     if (
       isColliding(
         rocket,
@@ -877,7 +1285,9 @@ function gameLoop(timestamp) {
       )
     ) {
 
-      hitMeteor(meteor);
+      hitMeteor(
+        meteor
+      );
 
       meteorites.splice(
         i,
@@ -885,27 +1295,43 @@ function gameLoop(timestamp) {
       );
 
       continue;
+
     }
 
 
+    /* METEOR LEFT SCREEN */
+
     if (
-      meteor.x < -100
+      meteor.x < -120
     ) {
 
-      meteor.element.remove();
+      removeMeteor(
+        meteor
+      );
 
       meteorites.splice(
         i,
         1
       );
+
+      /* SUCCESSFUL DODGE */
+
+      combo++;
+
+      updateCombo();
+
     }
+
   }
 
 
-  /* MOVE POWERUPS */
+  /* ==================================
+     MOVE POWERUPS
+  ================================== */
 
   for (
-    let i = powerups.length - 1;
+    let i =
+      powerups.length - 1;
     i >= 0;
     i--
   ) {
@@ -939,6 +1365,7 @@ function gameLoop(timestamp) {
       );
 
       continue;
+
     }
 
 
@@ -952,7 +1379,9 @@ function gameLoop(timestamp) {
         i,
         1
       );
+
     }
+
   }
 
 
@@ -963,19 +1392,22 @@ function gameLoop(timestamp) {
 }
 
 
-/* =========================
+/* ==========================================
    PAUSE
-========================= */
+========================================== */
 
 pauseButton.addEventListener(
   "click",
   function() {
 
     if (!gameRunning) {
+
       return;
+
     }
 
     togglePause();
+
   }
 );
 
@@ -985,6 +1417,7 @@ resumeButton.addEventListener(
   function() {
 
     togglePause();
+
   }
 );
 
@@ -1004,6 +1437,7 @@ function togglePause() {
       "▶️";
 
     movingUp = false;
+
     movingDown = false;
 
   } else {
@@ -1017,21 +1451,25 @@ function togglePause() {
 
     lastTime =
       performance.now();
+
   }
 }
 
 
-/* =========================
+/* ==========================================
    GAME OVER
-========================= */
+========================================== */
 
 function endGame() {
 
-  gameRunning = false;
+  gameRunning =
+    false;
 
-  gamePaused = false;
+  gamePaused =
+    false;
 
   movingUp = false;
+
   movingDown = false;
 
   createExplosion(
@@ -1043,7 +1481,8 @@ function endGame() {
     score;
 
   if (
-    score > highScore
+    score >
+    highScore
   ) {
 
     highScore =
@@ -1053,6 +1492,7 @@ function endGame() {
       "meteorEscapeHighScore",
       highScore
     );
+
   }
 
   highScoreText.textContent =
@@ -1071,9 +1511,9 @@ function endGame() {
 }
 
 
-/* =========================
+/* ==========================================
    RESTART
-========================= */
+========================================== */
 
 restartButton.addEventListener(
   "click",
@@ -1085,19 +1525,22 @@ restartButton.addEventListener(
 );
 
 
-/* =========================
+/* ==========================================
    MAIN MENU
-========================= */
+========================================== */
 
 menuButton.addEventListener(
   "click",
   function() {
 
-    gameRunning = false;
+    gameRunning =
+      false;
 
-    gamePaused = false;
+    gamePaused =
+      false;
 
     movingUp = false;
+
     movingDown = false;
 
     removeAllObjects();
@@ -1113,20 +1556,23 @@ menuButton.addEventListener(
     startScreen.classList.remove(
       "hidden"
     );
+
   }
 );
 
 
-/* =========================
-   REMOVE OBJECTS
-========================= */
+/* ==========================================
+   REMOVE EVERYTHING
+========================================== */
 
 function removeAllObjects() {
 
   meteorites.forEach(
     function(meteor) {
 
-      meteor.element.remove();
+      removeMeteor(
+        meteor
+      );
 
     }
   );
@@ -1143,42 +1589,71 @@ function removeAllObjects() {
 
   powerups = [];
 
-  document
-    .querySelectorAll(".explosion")
-    .forEach(function(item) {
-      item.remove();
-    });
 
   document
-    .querySelectorAll(".shield")
-    .forEach(function(item) {
-      item.remove();
-    });
+    .querySelectorAll(
+      ".explosion"
+    )
+    .forEach(
+      function(item) {
+
+        item.remove();
+
+      }
+    );
+
+
+  document
+    .querySelectorAll(
+      ".shield"
+    )
+    .forEach(
+      function(item) {
+
+        item.remove();
+
+      }
+    );
 }
 
 
-/* =========================
+/* ==========================================
    WINDOW RESIZE
-========================= */
+========================================== */
 
 window.addEventListener(
   "resize",
   function() {
 
-    const topLimit = 95;
+    const topLimit =
+      95;
 
     const bottomLimit =
-      window.innerHeight - 95;
+      window.innerHeight -
+      95;
 
-    if (rocketY < topLimit) {
-      rocketY = topLimit;
+    if (
+      rocketY <
+      topLimit
+    ) {
+
+      rocketY =
+        topLimit;
+
     }
 
-    if (rocketY > bottomLimit) {
-      rocketY = bottomLimit;
+    if (
+      rocketY >
+      bottomLimit
+    ) {
+
+      rocketY =
+        bottomLimit;
+
     }
 
     rocket.style.top =
       rocketY + "px";
+
   }
 );
